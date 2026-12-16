@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفعتنا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap">
+<style>
+:root{--bg:#1a1033;--card:#2a1d4f;--ink:#fff;--mute:#c4b5fd;--hot:#ff5c8a;--sun:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,Tahoma,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:20px 16px 100px}
+h1{font-size:3rem;font-weight:900;color:var(--sun);margin:8px 0;transform:rotate(-3deg)}
+input,textarea,select,button{font:inherit;width:100%;border-radius:18px;border:2px solid var(--mute);padding:11px 14px;margin-bottom:10px;background:var(--card);color:var(--ink)}
+button{background:var(--hot);border-color:var(--hot);color:#1a1033;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0007;transition:.12s}
+button:active{transform:translateY(5px);box-shadow:none}
+.ghost{background:none;color:var(--mute);border-color:var(--mute)}
+.card{background:var(--card);border-radius:28px 8px;padding:16px;margin-bottom:12px;animation:in .4s both;white-space:pre-wrap;overflow-wrap:anywhere}
+.card small{color:var(--mute)}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;gap:8px;padding:10px;background:var(--card)}
+nav button{margin:0}
+#clock{font-size:5rem;font-weight:900;text-align:center;width:260px;height:260px;margin:20px auto;border-radius:50%;border:14px solid var(--sun);display:grid;place-content:center;direction:ltr}
+[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translateX(40px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>دفعتنا</h1>
+<p id="msg" role="status"></p>
+<section id="auth">
+<input id="name" placeholder="اسمك (للحساب الجديد بس)">
+<input id="email" type="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="الباسورد (6 حروف على الأقل)">
+<button id="login">دخول</button>
+<button id="signup" class="ghost">إنشاء حساب</button>
+<button id="reset" class="ghost">نسيت الباسورد</button>
+</section>
+<div id="app" hidden>
+<section id="feed">
+<select id="type"><option>سؤال</option><option>ملخص</option></select>
+<textarea id="text" rows="3" placeholder="شارك حاجة مع الدفعة"></textarea>
+<button id="post">انشر</button>
+<div id="list"></div>
+</section>
+<section id="focus" hidden><div id="clock">25:00</div><button id="go">ابدأ التركيز</button><button id="stop" class="ghost">وقف</button></section>
+<section id="me" hidden><div class="card" id="who"></div><button id="out">خروج</button></section>
+<nav><button data-t="feed">الدفعة</button><button data-t="focus">تركيز</button><button data-t="me">حسابي</button></nav>
+</div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const say=t=>$('msg').textContent=t;
+// حط هنا بيانات مشروعك من Firebase
+const config={apiKey:"AIzaSyC7SGS0tog9afcXD2bBObjMHdP9hHNk9Xc",authDomain:"do3etna.firebaseapp.com",projectId:"do3etna",appId:"1:793520125338:web:7ebb9169fc365ca40c7623"};
+
+if(config.apiKey==="PUT_API_KEY"){say('لسه محتاج تحط بيانات Firebase في الملف.')}else{
+const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const {initializeApp}=await import(base+'app.js');
+const A=await import(base+'auth.js');
+const F=await import(base+'firestore.js');
+const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
+const run=async fn=>{try{say('');await fn()}catch(e){say('حصلت مشكلة: '+(e.code||e.message))}};
+const email=()=>$('email').value.trim();
+$('login').onclick=()=>run(()=>A.signInWithEmailAndPassword(auth,email(),$('pass').value));
+$('signup').onclick=()=>run(async()=>{
+ const name=$('name').value.trim();if(!name)return say('اكتب اسمك الأول.');
+ const c=await A.createUserWithEmailAndPassword(auth,email(),$('pass').value);
+ await A.updateProfile(c.user,{displayName:name});$('who').textContent=name});
+$('reset').onclick=()=>run(async()=>{await A.sendPasswordResetEmail(auth,email());say('لو الإيميل مسجل هيوصلك لينك.')});
+$('out').onclick=()=>run(()=>A.signOut(auth));
+$('post').onclick=()=>run(async()=>{
+ const text=$('text').value.trim();if(!text)return;
+ await F.addDoc(F.collection(db,'posts'),{text,type:$('type').value,uid:auth.currentUser.uid,name:auth.currentUser.displayName||'زميل',answers:[],at:Date.now()});
+ $('text').value=''});
+const el=(tag,t,cls)=>{const e=document.createElement(tag);e.textContent=t||'';if(cls)e.className=cls;return e};
+let stopFeed=null;
+A.onAuthStateChanged(auth,u=>{
+ $('auth').hidden=!!u;$('app').hidden=!u;
+ if(stopFeed){stopFeed();stopFeed=null}
+ if(!u)return $('list').replaceChildren();
+ $('who').textContent=u.displayName||u.email;
+ const q=F.query(F.collection(db,'posts'),F.orderBy('at','desc'),F.limit(50));
+ stopFeed=F.onSnapshot(q,s=>$('list').replaceChildren(...s.docs.map(d=>{
+  const p=d.data(),c=el('div','','card'),i=el('input'),b=el('button','رد','ghost');
+  c.append(el('small',p.name+'، '+p.type),el('div',p.text));
+  p.answers.forEach(a=>c.append(el('div','↩ '+a)));
+  i.placeholder='اكتب رد';
+  b.onclick=()=>run(async()=>{const t=i.value.trim();if(t)await F.updateDoc(d.ref,{answers:F.arrayUnion(u.displayName+': '+t)})});
+  c.append(i,b);
+  if(p.uid===u.uid){const x=el('button','امسح','ghost');x.onclick=()=>run(()=>F.deleteDoc(d.ref));c.append(x)}
+  return c})),e=>say('مش قادر أجيب المنشورات: '+e.code));
+});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>['feed','focus','me'].forEach(t=>$(t).hidden=t!==b.dataset.t));
+let end=0;
+$('go').onclick=()=>end=Date.now()+15e5;
+$('stop').onclick=()=>{end=0;$('clock').textContent='25:00'};
+setInterval(()=>{if(!end)return;const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+ $('clock').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ if(!s){end=0;say('برافو، خلصت جلسة تركيز')}},500);
+</script>
+</body>
+</html>
