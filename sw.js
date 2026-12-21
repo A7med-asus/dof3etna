@@ -1,6 +1,102 @@
-const C='dof3etna-v2';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./dof3etna-new.html','./icon-192.png'])).catch(()=>{}));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./dof3etna-new.html'))))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(cs=>cs.length?cs[0].focus():clients.openWindow('./dof3etna-new.html')))});
-self.addEventListener('push',e=>{const d=e.data?e.data.json():{};e.waitUntil(self.registration.showNotification(d.title||'دفعتنا',{body:d.body||'',icon:'icon-192.png',dir:'rtl',lang:'ar'}))});
+const CACHE_NAME = 'dof3etna-v3';
+
+const APP_FILES = [
+  './',
+  './index.html',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+// تثبيت النسخة الجديدة
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+
+// تفعيل النسخة الجديدة وحذف الكاش القديم
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key => key !== CACHE_NAME)
+            .map(key => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+// تحميل أحدث نسخة من الإنترنت
+self.addEventListener('fetch', event => {
+  const request = event.request;
+
+  if (
+    request.method !== 'GET' ||
+    new URL(request.url).origin !== location.origin
+  ) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(request, { cache: 'no-store' })
+      .then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME)
+            .then(cache => cache.put(request, copy));
+        }
+
+        return response;
+      })
+      .catch(async () => {
+        const cached = await caches.match(request);
+
+        if (cached) return cached;
+
+        if (request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+
+        return Response.error();
+      })
+  );
+});
+
+// الضغط على الإشعارات
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window' })
+      .then(clientList => {
+        if (clientList.length > 0) {
+          return clientList[0].focus();
+        }
+
+        return clients.openWindow('./index.html');
+      })
+  );
+});
+
+// استقبال الإشعارات
+self.addEventListener('push', event => {
+  const data = event.data ? event.data.json() : {};
+
+  event.waitUntil(
+    self.registration.showNotification(
+      data.title || 'دفعتنا',
+      {
+        body: data.body || '',
+        icon: './icon-192.png',
+        dir: 'rtl',
+        lang: 'ar'
+      }
+    )
+  );
+});
