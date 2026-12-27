@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dof3etna-v3';
+const CACHE_NAME = 'dof3etna-v7';
 
 const APP_FILES = [
   './',
@@ -35,9 +35,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
 
+  const url = new URL(request.url);
+
   if (
     request.method !== 'GET' ||
-    new URL(request.url).origin !== location.origin
+    url.origin !== location.origin ||
+    url.searchParams.has('_') // فحص التحديث: بيروح للنت مباشرة ومبيتخزنش (كان بيملأ الكاش)
   ) {
     return;
   }
