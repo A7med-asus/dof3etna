@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-28.2';
+const BUILD='2026-12-28.3';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -568,7 +568,7 @@ $('go-up').onclick=$('go-up2').onclick=()=>openGate('up');$('go-in').onclick=()=
 $('gclose').onclick=()=>{gate.classList.add('out');setTimeout(()=>{gate.hidden=true},300)};
 $('to-in').onclick=showLogin;$('to-up').onclick=showSignup;
 const FB_URL='https://www.facebook.com/share/1REf8Z5wA7/';document.querySelectorAll('.credit a').forEach(a=>{if(FB_URL){a.href=FB_URL;a.target='_blank';a.rel='noopener'}});
-const IG_URL='https://www.instagram.com/a7me_d152';document.querySelectorAll('.credit').forEach(c=>{const d=document.createElement('div');d.className='soc';d.innerHTML='<a href="'+FB_URL+'" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 8V6.5c0-.8.2-1.2 1.3-1.2H17V2.2C16.7 2.1 15.7 2 14.6 2 12.2 2 10.5 3.5 10.5 6.2V8H8v3.2h2.5V22H14V11.2h2.6L17 8z"/></svg> فيسبوك</a><a href="'+IG_URL+'" target="_blank" rel="noopener" aria-label="إنستجرام"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg> إنستجرام</a>';c.append(d)});
+const IG_URL='https://www.instagram.com/a7me_d152';document.querySelectorAll('.credit').forEach(c=>{const d=document.createElement('div');d.className='soc';d.innerHTML='<a href="'+FB_URL+'" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 8V6.5c0-.8.2-1.2 1.3-1.2H17V2.2C16.7 2.1 15.7 2 14.6 2 12.2 2 10.5 3.5 10.5 6.2V8H8v3.2h2.5V22H14V11.2h2.6L17 8z"/></svg> فيسبوك</a><a href="'+IG_URL+'" target="_blank" rel="noopener" aria-label="إنستجرام"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg> إنستجرام</a><a href="https://wa.me/201004061389" target="_blank" rel="noopener" aria-label="واتساب المنصة">💬 واتساب المنصة</a>';c.append(d)});
 const normPhone=v=>{let t=String(v||'').replace(/[\s\-]/g,'');if(t.startsWith('+20'))t='0'+t.slice(3);else if(t.startsWith('20')&&t.length>=12)t='0'+t.slice(2);return t};
 const isPhoneRaw=v=>{const t=normPhone(v);return /^01\d{9}$/.test(t)||/^\+?\d{10,15}$/.test(String(v||'').replace(/[\s\-]/g,''))};
 const login=v=>{const raw=String(v||'').replace(/[\s\-]/g,''),t=normPhone(v);return (/^01\d{9}$/.test(t)||/^\+?\d{10,15}$/.test(raw))?t+'@phone.dof3etna.app':String(v||'').trim()};
