@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-26.2';
+const BUILD='2026-12-28.1';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -1001,7 +1001,7 @@ function draw(){$('clock').style.setProperty('--p',$('mode').value==='up'?passed
  $('phase').textContent=(rest?'استراحة':'مذاكرة')+(focus&&!rest?' · '+focus:'');
  $('go').textContent=timer?'خد نَفَس (إيقاف مؤقت)':'يلا نبدأ';
  if($('ssum')&&!timer&&sessStart){/* keep last summary */}
- updateFocusStats()}
+ try{updateFocusStats()}catch{}}
 function pause(keepBells){clearInterval(timer);timer=null;flushStudy();if(!keepBells)cancelSched();stopKeep()}
 function reset(){
  const mins=sessStart?Math.max(0,Math.round((Date.now()-sessStart)/60000)):0;
