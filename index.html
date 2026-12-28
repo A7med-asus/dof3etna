@@ -23,21 +23,24 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-28.1';
+const BUILD='2026-12-28.2';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch{}
   try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update()))}catch{}
-  location.reload()}
+  location.replace(location.pathname+'?v='+Date.now())}
+ function auto(v){if([...document.querySelectorAll('input[type=password]')].some(i=>i.value))return false;
+  try{if(sessionStorage.getItem('upd')===v)return false;sessionStorage.setItem('upd',v)}catch{return false}
+  apply();return true}
  function show(){if(dismissed||document.getElementById('upd')||!document.body)return;
   const d=document.createElement('div');d.id='upd';d.setAttribute('role','alert');
   d.style.cssText='position:fixed;inset-inline:12px;bottom:14px;z-index:99;max-width:560px;margin-inline:auto;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:22px;background:#0b1f17;color:#f3fff9;border:1px solid #10d98a;box-shadow:0 8px 30px #000a;font:600 14px/1.6 Tahoma,sans-serif';
   d.innerHTML='<div style="flex:1">✨ <b>فيه نسخة جديدة من دفعتنا</b><br><small style="color:#9bb8aa">تم إضافة ميزات جديدة. اضغط للتحديث.</small></div><button style="padding:9px 18px;border:0;border-radius:40px;background:#10d98a;color:#03110b;font:700 14px Tahoma,sans-serif;cursor:pointer">تحديث</button><button style="padding:9px 10px;border:0;background:none;color:#9bb8aa;font:600 13px Tahoma,sans-serif;cursor:pointer">لاحقًا</button>';
   const [go,later]=d.querySelectorAll('button');go.onclick=apply;later.onclick=()=>{dismissed=true;d.remove()};document.body.append(d)}
- async function check(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-  const m=(await r.text()).match(/BUILD='(\d{4}-\d{2}-\d{2}\.\d+)'/);if(m&&m[1]!==BUILD)show()}catch{}}
- addEventListener('load',()=>setTimeout(check,1500));setInterval(check,300000);
+ async function check(first){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/BUILD='(\d{4}-\d{2}-\d{2}\.\d+)'/);if(m&&m[1]!==BUILD&&!(first===true&&auto(m[1])))show()}catch{}}
+ addEventListener('load',()=>setTimeout(()=>check(true),300));setInterval(()=>check(),300000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
 </script>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#03110b"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
