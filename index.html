@@ -90,7 +90,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stro
 #online{color:var(--g)}
 #first,#board .card:first-child{border-color:#f5c542}
 img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--line)}
-#msg{position:fixed;top:80px;inset-inline:16px;z-index:5;margin:0;padding:8px 14px;border-radius:14px;text-align:center;background:#173d2c;color:#fff}
+#msg{position:fixed;top:80px;inset-inline:16px;z-index:20;margin:0;padding:8px 14px;border-radius:14px;text-align:center;background:#173d2c;color:#fff}
 #msg:empty{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 h1,h2,h3{font-weight:800}
@@ -572,7 +572,7 @@ const login=v=>{const raw=String(v||'').replace(/[\s\-]/g,''),t=normPhone(v);ret
 let signMethod='email';
 const setSignMethod=m=>{signMethod=m;$('sm-email').style.borderColor=m==='email'?'var(--g)':'var(--line)';$('sm-phone').style.borderColor=m==='phone'?'var(--g)':'var(--line)';$('sm-email').style.background=m==='email'?'color-mix(in srgb,var(--g) 18%,transparent)':'transparent';$('sm-phone').style.background=m==='phone'?'color-mix(in srgb,var(--g) 18%,transparent)':'transparent';$('sid').placeholder=m==='email'?'إيميلك':'رقم التليفون (01xxxxxxxxx)';$('sid').inputMode=m==='phone'?'tel':'email';$('sid').autocomplete=m==='phone'?'tel':'email';$('shint').textContent=m==='email'?'هنبعتلك رابط تأكيد على إيميلك، وأول ما تفتحه هندخلك المنصة تلقائي.':'هتاخد كود، وتبعتُه من رقمك على واتساب المنصة. بعد موافقة الإدارة تقدر تدخل.';};
 $('sm-email').onclick=()=>setSignMethod('email');$('sm-phone').onclick=()=>setSignMethod('phone');setSignMethod('email');
-$('lsubmit').onclick=()=>run(()=>A.signInWithEmailAndPassword(auth,login($('lid').value.trim()),$('lpass').value));
+$('lsubmit').onclick=()=>run(async()=>{const b=$('lsubmit'),old=b.textContent;b.disabled=true;b.textContent='جارٍ تسجيل الدخول...';say('جارٍ تسجيل الدخول...');try{await A.signInWithEmailAndPassword(auth,login($('lid').value.trim()),$('lpass').value)}finally{b.disabled=false;b.textContent=old}});
 $('lpass').onkeydown=e=>{if(e.key==='Enter')$('lsubmit').click()};
 $('submit').onclick=()=>run(async()=>{const raw=$('sid').value.trim(),p=$('spass').value,name=$('name').value.trim(),age=+$('age').value,gender=$('gender').value;
  const nerr=nameErr(name);if(nerr)return say(nerr);if(!gender)return say('اختار ذكر أو أنثى.');if(!(age>=5&&age<=80))return say('اكتب سنك صح.');
