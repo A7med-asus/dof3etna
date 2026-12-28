@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-28.5';
+const BUILD='2026-12-28.7';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -350,6 +350,14 @@ body.pv #app{padding-top:54px}body.pv header,body.pv #sbtn{display:none}
 #nm{position:fixed;inset:0;z-index:11;background:var(--bg);display:grid;place-items:center;padding:20px;text-align:center;overflow:auto}
 #nm .vbox{max-width:420px;width:100%}#nm .vbox button{margin-top:10px}#nm h2{margin:6px 0}#nm p{color:var(--mute);line-height:1.9}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+ await OneSignal.init({appId:"5eee62eb-778e-4c1b-a989-39aa69494e53",safari_web_id:"web.onesignal.auto.68a78e72-ca6b-43d3-aa15-83c87cfb9ced",
+  serviceWorkerPath:"dof3etna/push/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/dof3etna/push/"},notifyButton:{enable:true}});
+});
+</script>
 </head>
 <body>
 <p id="msg" role="status"></p>
@@ -874,7 +882,7 @@ async function joinRoom(code){
  clearInterval(vhb);vhb=setInterval(()=>F.setDoc(peerRef(),{name:myName(),seen:Date.now(),study:rStudy},{merge:true}).catch(()=>{}),30000);
  vstops.push(F.onSnapshot(F.query(F.collection(db,'rooms',code,'signals'),F.where('to','==',me.uid)),async s=>{for(const ch of s.docChanges()){if(ch.type!=='added')continue;const m=ch.doc.data();F.deleteDoc(ch.doc.ref).catch(()=>{});if((m.at||0)<Date.now()-120000)continue;
   try{
-   if(m.type==='offer'){let pc=pcs[m.from];if(!pc||pc._init||pc.signalingState!=='stable')pc=mk(m.from,m.name,false);await pc.setRemoteDescription(JSON.parse(m.data));await flush(m.from);const a=await pc.createAnswer();await pc.setLocalDescription(a);await sig(m.from,'answer',JSON.stringify(a))}
+   if(m.type==='offer'){let pc=pcs[m.from];if(!pc||pc._init||pc.signalingState!=='stable'){const q=iceQ[m.from];pc=mk(m.from,m.name,false);iceQ[m.from]=q||[]}await pc.setRemoteDescription(JSON.parse(m.data));await flush(m.from);const a=await pc.createAnswer();await pc.setLocalDescription(a);await sig(m.from,'answer',JSON.stringify(a))}
    else if(m.type==='answer'){const pc=pcs[m.from];if(pc&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(JSON.parse(m.data));await flush(m.from)}}
    else if(m.type==='ice'){if(pcs[m.from]?.remoteDescription)await pcs[m.from].addIceCandidate(JSON.parse(m.data)).catch(()=>{});else(iceQ[m.from]??=[]).push(m.data)}
    else if(m.type==='retry'){if(pcs[m.from]?._init||me.uid>m.from)connect(m.from,m.name).catch(()=>{})}
