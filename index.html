@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-28.4';
+const BUILD='2026-12-28.5';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -287,7 +287,7 @@ header{transition:.3s}header.sc{backdrop-filter:blur(16px);box-shadow:0 14px 36p
 .wkh{display:flex;flex-direction:column;margin-bottom:8px;gap:2px}.wkh b{font-size:1.05rem}.wkh small{color:var(--mute)}.wkd.today .wkh small{color:var(--g)}
 .wke{color:var(--mute);text-align:center;padding:18px 0;font-size:.9rem}
 .wki{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
-.wki .wt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.9rem;line-height:1.55}.wki .wt small{display:block;color:var(--g);margin-bottom:2px}
+.wki .wt{flex:1;min-width:0;overflow-wrap:break-word;font-size:.9rem;line-height:1.55}.wki .wt small{display:block;color:var(--g);margin-bottom:2px}
 .wki button{width:auto;margin:0;padding:4px 8px;font-size:.95rem;border-radius:10px}
 .wkbar{display:flex;gap:8px;align-items:center;margin:12px 0 8px}
 .wkbar button{margin:0;flex:0 0 auto}.wkbar #wklbl{flex:1}
@@ -312,7 +312,7 @@ header{transition:.3s}header.sc{backdrop-filter:blur(16px);box-shadow:0 14px 36p
 .agenda-item:first-child{border-top:0}
 .agenda-item .at{color:var(--g);font-weight:700;min-width:3.2rem;font-size:.85rem}
 @media(min-width:900px){
-.wkgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible;scroll-snap-type:none}
+.wkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));overflow:visible;scroll-snap-type:none}
 .wkd{min-width:0}
 }.wki.dn .wt{text-decoration:line-through;opacity:.6}
 #plan .nrow{display:flex;gap:10px}#plan .nrow>*{flex:1;min-width:0}#pwhen{display:block;margin:4px 0 12px;font-size:.85rem;border-radius:14px}
