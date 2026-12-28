@@ -550,7 +550,6 @@ const month=()=>new Date().toISOString().slice(0,7)+'-'+SEASON;
 const myScoreRef=()=>F.doc(db,'scores',month(),'users',me.uid);
 const touchScore=data=>F.setDoc(myScoreRef(),{...data,ptsAt:F.serverTimestamp()},{merge:true});
 let me,profile={},signup=false,stops=[],users=[];
-const BAD_NAMES=['مجهول','مجهوله','مجهولة','بدون','اسم','anonymous','anon','unknown','user','test','admin','guest','زائر','مستخدم','تجربة','تجربه','تست','فلان','فلانه','null','undefined','nobody','noname','يوزر','ادمن','أدمن'];
 
 let signingUp=false,pending;
 const grades={ابتدائي:['الأول','الثاني','الثالث','الرابع','الخامس','السادس'],إعدادي:['الأولى','الثانية','الثالثة'],ثانوي:['الأولى','الثانية','الثالثة'],جامعي:['سنة 1','سنة 2','سنة 3','سنة 4','سنة 5','سنة 6'],أخرى:['—']};
@@ -1576,6 +1575,7 @@ function selfReset(){if(!isAdmin()||resetTried||myDoc.resetV===RESET_ME_V||!((my
  touchScore({score:0,mins:0,bonus:0,resetV:RESET_ME_V,bToday:0}).then(()=>{lastBoard=0;loadBoard(true);toast('اتصفّرت نقطك 🔄')}).catch(()=>toast('ما قدرتش أصفّر نقطك. امسح مستند نقطك من Firebase يدويًا.'))}
 
 // ===== لازم اسم حقيقي (مفيش أسماء مجهولة) =====
+const BAD_NAMES=['مجهول','مجهوله','مجهولة','بدون','اسم','anonymous','anon','unknown','user','test','admin','guest','زائر','مستخدم','تجربة','تجربه','تست','فلان','فلانه','null','undefined','nobody','noname','يوزر','ادمن','أدمن'];
 function nameErr(raw){const n=(raw||'').replace(/\s+/g,' ').trim();
  if(!n)return'اكتب اسمك الحقيقي.';
  if(!/^[\u0621-\u064A\u0640\u064B-\u0652a-zA-Z ]+$/.test(n))return'الاسم لازم يكون حروف بس (من غير أرقام أو رموز أو إيموجي).';
