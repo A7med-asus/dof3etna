@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-28.7';
+const BUILD='2026-12-30.3';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -1652,6 +1652,77 @@ function drawSlog(){const box=$('slog');if(!box)return;const byDay={};slog.forEa
   c.append(el('b',fmtD(L[0].s)+' · '+fmtDur(L.reduce((a,x)=>a+x.m,0))));
   L.forEach(x=>c.append(el('div',fmtT(x.s)+' ← '+fmtT(x.e)+' · '+fmtDur(x.m)+(x.f?' · '+x.f:'')+(x.k==='room'?' 🎥':''))));return c}))}
 addEventListener('pagehide',logSession);
+
+/* المذاكرة الذكية */
+{const L11={id:'eng11',subject:'English',name:'1.1 Social Media and Self-Image',qs:`Key concepts|mc|What is the "highlight-reel effect"?|Posting only the best moments, creating a false image of reality*;Evaluating yourself by comparing with others;Using words to show uncertainty;Asking questions that need no answer
+Key concepts|mc|Evaluating yourself by comparing yourself to others is called…|social comparison*;highlight-reel effect;hedging;media literacy
+Key concepts|fill|Complete: an adjective that expresses a judgment or opinion is an ______ adjective.|evaluative
+Bias|mc|Biased language is words that…|show a strong opinion and are not fair or neutral*;are balanced and objective;show caution;report research
+Bias|mc|Which sentence is neutral?|Some research implies that certain content could influence behaviour*;Social media makes all teenagers aggressive;Everyone knows exercise is essential;Social media destroys confidence
+Bias|open|Rewrite neutrally: "Teenagers waste all their time on social media."|e.g. Some teenagers may spend a large amount of their time on social media.
+Writing techniques|mc|Which word is a hedging word?|might*;always;never;extremely
+Writing techniques|mc|Which word is an intensifier?|significantly*;may;could;perhaps
+Writing techniques|mc|"Do I really need this?" is an example of…|a rhetorical question*;hedging;an absolute word;an intensifier
+Writing techniques|tf|Absolute words state facts with full confidence.|True*;False
+Writing techniques|tf|Hedging words make ideas sound completely certain.|True;False*
+Writing techniques|open|Compare hedging words and absolute words. Give examples.|Hedging shows uncertainty or caution (may, might, could). Absolute words show full confidence (always, never, every).
+Critical thinking|open|Why is social comparison on social media considered dangerous?|People compare their real lives with others' selected best moments, which can create unrealistic expectations and lower self-esteem.
+Critical thinking|open|Find the bias: "Every successful person starts the day with intense exercise."|It generalises with the absolute word "Every" and gives no evidence.
+Key concepts|tf|The highlight-reel effect means posting only the best moments.|True*;False
+Bias|tf|Neutral language is balanced and free from bias.|True*;False
+Bias|tf|"Everyone knows exercise is essential" is a neutral sentence.|True;False*
+Critical thinking|tf|Social comparison means evaluating yourself by comparing yourself to others.|True*;False
+Key concepts|mc|A student feels less successful after seeing only friends' best moments. Which TWO ideas explain this?|Highlight-reel effect and social comparison*;Hedging and intensifiers;Rhetorical questions and absolute words;Neutral language and evidence|3
+Writing techniques|mc|Which sentence uses hedging?|Screen time may affect some teenagers' sleep*;Screen time always destroys sleep;Screen time is extremely harmful;Who needs sleep anyway?|3`.split('\n').map(l=>{const [t,k,q,a,v]=l.split('|');const lvl=+v||(k==='tf'?1:k==='open'?3:2);if(k==='mc'||k==='tf'){const o=a.split(';');return{t,k,q,lvl,o:o.map(x=>x.replace(/\*$/,'')),a:o.findIndex(x=>x.endsWith('*'))}}return{t,k,q,a,lvl}})};
+const LV=['','سهل','متوسط','صعب'],lv=q=>+q.lvl||(q.o&&q.o.length<3?1:q.k==='open'?3:2);
+let D,ok=false,owner;
+const PROMPT='من الملف المرفق فقط، اعمل 30 سؤال على الدرس، موزعين في كل موضوع على 3 مستويات (lvl: 1 سهل تذكر، 2 متوسط فهم، 3 صعب تطبيق وتحليل). رد بـ JSON فقط: {"subject":"المادة","name":"اسم الدرس","qs":[{"t":"الموضوع","lvl":1,"k":"mc","q":"السؤال","o":["1","2","3","4"],"a":0},{"t":"...","k":"tf","q":"...","o":["صح","غلط"],"a":1},{"t":"...","k":"fill","q":"... ______","a":"الإجابة"},{"t":"...","k":"open","q":"علل / قارن ...","a":"الإجابة النموذجية"}]}';
+const h=(tag,text,fn)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(fn)e.onclick=fn;if(tag!=='button')e.dir='auto';return e};
+const box=h('div');box.id='adapt';box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#07161c;color:#fff;padding:16px 16px 90px';document.body.append(box);
+const show=(...x)=>{box.hidden=false;box.replaceChildren(h('button','✕ إغلاق',()=>box.hidden=true),...x)};
+const save=()=>{if(ok)F.setDoc(privDoc('adapt'),D).catch(()=>toast('ما قدرتش أحفظ تقدمك'))};
+async function open(){if(owner!==me.uid){ok=false;try{const r=await F.getDoc(privDoc('adapt'));D={lessons:[],s:{},log:{},...(r.data()||{})};ok=true;owner=me.uid}catch{return toast('ما قدرتش أحمّل المذاكرة الذكية، جرّب تاني')}}home()}
+const lessons=()=>[L11,...D.lessons];
+const stats=l=>{const m={};l.qs.forEach((q,i)=>{const x=m[q.t]||=[0,0,0];const s=D.s[l.id+'_'+i];x[0]++;if(s){x[1]++;x[2]+=Math.min(s.b,4)/4}});return m};
+function home(){show(h('h2','🧠 المذاكرة الذكية'),...lessons().map(l=>{const d=h('div');const v=Object.values(stats(l)).reduce((a,x)=>a+x[2],0);d.append(h('h3',l.subject+' · '+l.name),h('p','الإتقان: '+Math.round(v/l.qs.length*100)+'%'),h('button','ذاكر دلوقتي',()=>start(l)),h('button',!D.wk?.[l.id]||Date.now()-D.wk[l.id]>=6048e5?'🔁 المراجعة الأسبوعية (مستحقة)':'🔁 المراجعة الأسبوعية',()=>start(l,true)),h('button','📊 تقريري',()=>report(l)));return d}),h('button','➕ أضف درس بالذكاء الاصطناعي',add))}
+const topicKey=(l,t)=>l.id+'|'+t,level=(l,t)=>D.lv?.[topicKey(l,t)]?.l||1;
+function start(l,weekly){const now=Date.now(),all=l.qs.map((q,i)=>({q,id:l.id+'_'+i}));let list;
+ if(weekly){list=all.filter(x=>D.s[x.id]).sort((a,b)=>D.s[a.id].b-D.s[b.id].b||D.s[b.id].w-D.s[a.id].w).slice(0,20);if(list.length){(D.wk||={})[l.id]=now;save()}}
+ else{const due=all.filter(x=>D.s[x.id]?.due<=now),gap=x=>lv(x.q)-level(l,x.q.t),far=x=>gap(x)>0?gap(x)+3:-gap(x);
+  const fresh=all.filter(x=>!D.s[x.id]).sort((a,b)=>far(a)-far(b)||Math.random()-.5);list=[...due,...fresh].slice(0,10)}
+ if(!list.length)return show(h('h3',weekly?'جاوب شوية أسئلة الأول وبعدين راجع.':'خلصت المطلوب دلوقتي 👏 ارجع بعدين.'),h('button','رجوع',home));ask(l,list,0)}
+function ask(l,list,n){if(n>=list.length)return report(l);const {q,id}=list[n],area=h('div');
+ const grade=g=>{const s=D.s[id]||{b:0,w:0};if(!g){s.b=0;s.w++}else if(g===2)s.b=Math.min(s.b+1,5);s.due=Date.now()+(!g?6e5:g===1?864e5:[1,1,3,7,16,35][s.b]*864e5);D.s[id]=s;const tk=topicKey(l,q.t),L=(D.lv||={})[tk]||={l:1,r:0};if(!g)L.r=Math.min(L.r,0)-1;else if(g===2&&lv(q)>=L.l)L.r=Math.max(L.r,0)+1;if(L.r>=2){L.l=Math.min(L.l+1,3);L.r=0}if(L.r<=-2){L.l=Math.max(L.l-1,1);L.r=0}const k=new Date().toLocaleDateString('en-CA'),c=D.log[k]||[0,0];D.log[k]=[c[0]+(g?1:0),c[1]+1];save()};
+ const next=()=>h('button','التالي ←',()=>ask(l,list,n+1));
+ const done=(good,ans)=>{grade(good?2:0);area.replaceChildren(h('p',good?'✅ صح':'❌ الإجابة: '+ans),next())};
+ if(q.o){q.o.map((t,i)=>[t,i]).sort(()=>Math.random()-.5).forEach(([t,i])=>area.append(h('button',t,()=>done(i===q.a,q.o[q.a]))))}
+ else if(q.k==='fill'){const inp=h('input');area.append(inp,h('button','تأكيد',()=>done(inp.value.trim().toLowerCase()===String(q.a).trim().toLowerCase(),q.a)))}
+ else area.append(h('button','اظهر الإجابة',()=>area.replaceChildren(h('p',q.a),...[['غلطت',0],['بصعوبة',1],['بسهولة',2]].map(([t,g])=>h('button',t,()=>{grade(g);ask(l,list,n+1)})))));
+ show(h('p',(n+1)+' / '+list.length+' · '+q.t+' · '+LV[lv(q)]),h('h3',q.q),area)}
+function report(l){const lost=l.qs.filter((q,i)=>D.s[l.id+'_'+i]?.w>=2);
+ show(h('h2','📊 '+l.name),...Object.entries(stats(l)).map(([t,[,seen,sum]])=>{const p=seen?Math.round(sum/seen*100):0;return h('p',t+' [مستوى '+LV[level(l,t)]+']: '+(!seen?'لسه':(p>=75?'قوي':p>=50?'جيد':p>=25?'متوسط':'ضعيف')+' ('+p+'%)'))}),
+ h('h3','بتنساها كتير'),...(lost.length?lost.map(q=>h('p',q.q)):[h('p','مفيش لحد دلوقتي')]),h('h3','تطورك'),...Object.entries(D.log).sort().slice(-7).map(([d,[a,b]])=>h('p',d+': '+a+' من '+b)),h('button','رجوع',home))}
+function add(){const ta=h('textarea');ta.rows=8;ta.style.width='100%';
+ show(h('h3','أضف درس'),h('p','١. انسخ الطلب. ٢. افتح أي مساعد ذكاء اصطناعي وارفع ملف الدرس (PDF أو صور) والصق الطلب. ٣. الصق رده هنا وراجع الأسئلة لأنه ممكن يغلط.'),
+ h('button','📋 انسخ الطلب',()=>navigator.clipboard.writeText(PROMPT).then(()=>toast('اتنسخ'),()=>ta.value=PROMPT)),ta,h('button','حفظ الدرس',()=>{try{const j=JSON.parse(ta.value.slice(ta.value.indexOf('{'),ta.value.lastIndexOf('}')+1));
+  const qs=j.qs.filter(q=>q.t&&q.q&&(q.o?Array.isArray(q.o)&&q.o[q.a]!=null:q.a!=null&&q.a!==''));if(!qs.length)throw 0;D.lessons.push({id:'u'+Date.now(),subject:String(j.subject||''),name:String(j.name||'درس'),qs});save();home()}catch{toast('الرد مش بالشكل المطلوب')}}),h('button','رجوع',home))}
+const b=h('button','🧠 المذاكرة الذكية',open);b.id='adaptbtn';b.style.width='100%';$('app').prepend(b)}
+
+/* شرح المنصة: حط لينك اليوتيوب في آخر خانة */
+{const HELP=[
+['🧠 المذاكرة الذكية','دوس ذاكر دلوقتي وجاوب. اللي تغلط فيه هيرجعلك قريب، ومستواك بيتحدد لوحده. ومن تقريري هتعرف إنت ضعيف في إيه.',''],
+['📅 الجدول','ضيف المادة أو المهمة في اليوم اللي إنت عايزه، ولما تخلصها علّم عليها.',''],
+['⏱️ المؤقت','اختار المدة ودوس ابدأ، وسيب الموبايل وركز لحد ما الوقت يخلص.',''],
+['🎥 المذاكرة بالفيديو','اعمل غرفة وابعت الكود لصحابك، أو اكتب كود غرفتهم وادخل. ولازم تسمح للكاميرا.',''],
+['✅ العادات والصلوات','علّم على اللي عملته النهارده عشان سلسلتك تكمل.',''],
+['✨ لخّص واسأل','دي أدوات المذاكرة، افتحها من الزرار اللي تحت.',''],
+['🔔 الإشعارات','دوس على الجرس الأحمر تحت، واختار Subscribe وبعدين سماح.','']];
+const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#07161c;color:#fff;padding:16px 16px 90px';document.body.append(box);
+const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
+const stop=()=>window.speechSynthesis?.cancel();
+const say2=t=>{if(!window.speechSynthesis)return toast('جهازك مش بيدعم الصوت');stop();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u)};
+const open=()=>{box.hidden=false;box.replaceChildren(el('button','✕ إغلاق',()=>{stop();box.hidden=true}),el('h2','❓ مش فاهم حاجة؟'),...HELP.map(([n,t,v])=>{const d=el('div','');d.append(el('h3',n),el('p',t),el('button','🔊 اسمع',()=>say2(t)));if(v)d.append(el('button','▶️ شوف الفيديو',()=>window.open(v,'_blank','noopener')));return d}))};
+const b=el('button','❓ مش فاهم؟ اعرف المنصة',open);b.id='helpbtn';b.style.width='100%';$('app').prepend(b)}
 </script>
 </body>
 </html>
