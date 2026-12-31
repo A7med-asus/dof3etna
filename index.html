@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-31.3';
+const BUILD='2026-12-31.5';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -391,7 +391,7 @@ OneSignalDeferred.push(async function(OneSignal){
 <nav><div class="navhead" id="navhead"><img id="npic" alt=""><div><b id="nname"></b><small id="nyear"></small></div></div></nav>
 <main>
  <section id="home"><h2 id="hello"></h2><div class="panel" id="cuhomep"><b>📚 لمّ المتراكم</b><p id="cuhomet"></p><button id="cuhomeb" data-go="catchup">ادخل لمّ المتراكم</button></div><div class="panel" id="adkhomep" hidden><b>🤲 أذكارك</b><div id="adkhome"></div></div><div class="stats"><div class="stat"><b id="pts">0</b>نقطة</div><div class="stat"><b id="rank">-</b>ترتيبك</div><div class="stat"><b id="level">1</b>مستواك</div></div><div class="goal"><progress id="bar" max="100" value="0"></progress><div id="mine"></div></div><div class="card"><b id="streak"></b><progress id="goalbar" max="120" value="0"></progress><div id="goaltxt"></div></div><div class="card" id="exam"></div><div class="card" id="first"></div><div class="panel" id="hometoday"><b>النهارده</b><div id="hometasks"></div><div id="homeplan"></div><div id="homehabits"></div>
-<div class="ttools" style="margin-top:8px"><button data-go="tasks" class="alt">مهامي</button><button data-go="plan" class="alt">الجدول</button><button data-go="deen" class="alt">عاداتتي</button><button data-go="study" class="alt">مؤقت</button></div></div>
+<div class="ttools" style="margin-top:8px"><button data-go="deen" class="alt">عاداتي</button></div></div>
 <div class="tiles"><button data-go="study" style="--c:var(--g);--d:var(--gd)">ابدأ مذاكرة<small>كل ساعة = <span data-r="studyHour"></span> نقطة</small></button><button data-go="tasks" style="--c:var(--b);--d:var(--bd)">مهامي<small>قائمة النهارده</small></button><button data-go="plan" style="--c:var(--p);--d:var(--pd)">جدولي<small>خطط أسبوعك</small></button><button data-go="top" style="--c:var(--o);--d:var(--od)">المتصدرين<small>نافس على الأول</small></button></div></section>
  <section id="study" hidden><div class="title"><h2>وقت التركيز ⏱️</h2><p>اختَر مدة الجلسة، اقفل الإشعارات، وابدأ. الأفضل: جلسات قصيرة ومتكررة بدل سهر طويل مرة واحدة.</p></div>
   <div class="stats"><div class="stat"><b id="stoday">0</b>دقايق النهارده</div><div class="stat"><b id="sgoal">0</b>% من هدفك</div><div class="stat"><b id="sleft">0</b>دقايق فاضلة</div></div>
@@ -940,7 +940,8 @@ async function jpegUnder(file,maxEdge,maxChars){
  throw new Error('image-big')}
 $('post').onclick=()=>run(async()=>{const text=$('text').value.trim();if(!text)return;let image='';const f=$('qimg').files[0];
  if(f){try{image=await jpegUnder(f,720,140000)}catch{return say('الصورة كبيرة زيادة. جرّب صورة أصغر.')}}
- await F.addDoc(F.collection(db,'posts'),{text,type:'سؤال',uid:me.uid,name:myName(),subject:$('subject').value,answers:[],at:Date.now(),...(image?{image}:{})});$('text').value='';$('qimg').value=''});
+ const ref=await F.addDoc(F.collection(db,'posts'),{text,type:'سؤال',uid:me.uid,name:myName(),subject:$('subject').value,answers:[],at:Date.now(),...(image?{image}:{})});
+  if(PUSH_URL)me.getIdToken().then(token=>fetch(PUSH_URL,{method:'POST',body:JSON.stringify({id:ref.id,token})})).catch(e=>console.warn(e));$('text').value='';$('qimg').value=''});
 $('send').onclick=()=>run(async()=>{const text=$('say').value.trim();if(!text)return;$('say').value='';await F.addDoc(F.collection(db,'messages'),{text,uid:me.uid,name:myName(),at:Date.now()})});
 $('photo').onchange=()=>run(async()=>{const f=$('photo').files[0];if(!f)return;const img=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=96;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);await F.setDoc(F.doc(db,'users',me.uid),{photo:c.toDataURL('image/jpeg',.7)},{merge:true})});
 
@@ -1374,6 +1375,7 @@ $('pvup').onclick=()=>{leavePreview();openGate('up')};$('pvback').onclick=leaveP
 
 // ===== لوحة التحكم (خاصة بأحمد أشرف) + تخفيف تحميل المستخدمين =====
 const ADMIN_UIDS=['EMWEoHxsdZSGKaftBj9WFptieB23']; // حط هنا الـ User UID بتاعك من Firebase بين علامتي تنصيص، مثال: ['abc123...']
+const PUSH_URL=''; // لينك الـ Worker
 const isAdmin=()=>!!me&&ADMIN_UIDS.includes(me.uid);
 let consLater=false,postsOn=false,msgsOn=false;const ONLINE_MS=240000;
 async function onlineCount(){if(!me)return;if(isAdmin()){people();return}
@@ -1475,7 +1477,8 @@ function startPosts(){if(postsOn||!me)return;postsOn=true;
  watch(F.query(F.collection(db,'posts'),F.orderBy('at','desc'),F.limit(30)),s=>{
   if($('posts').contains(document.activeElement))document.activeElement.blur();
   $('posts').replaceChildren(...s.docs.map(d=>{const p=d.data(),c=el('div','','card'),i=el('input'),b=el('button','رد','alt');
-   i.placeholder='اكتب رد';i.maxLength=1000;i.value=drafts[d.id]||'';i.oninput=()=>drafts[d.id]=i.value;
+   if(isAdmin()){const x=el('button','🗑️ امسح السؤال','alt');x.onclick=()=>{if(confirm('تمسح السؤال وكل الردود؟'))run(()=>F.deleteDoc(d.ref))};queueMicrotask(()=>c.append(x))}
+    i.placeholder='اكتب رد';i.maxLength=1000;i.value=drafts[d.id]||'';i.oninput=()=>drafts[d.id]=i.value;
    b.onclick=()=>run(async()=>{const t=i.value.trim();if(!t)return;delete drafts[d.id];await F.updateDoc(d.ref,{answers:F.arrayUnion(myName()+': '+t)})});
    c.append(el('b',[p.name,p.subject].filter(Boolean).join('، ')),el('div',p.text),...(p.image&&p.image.startsWith('data:image/')?[Object.assign(el('img'),{src:p.image,alt:'صورة السؤال'})]:[]),...p.answers.map(a=>el('div','↩ '+a)),i,b);return c}))});}
 function startMsgs(){if(msgsOn||!me)return;msgsOn=true;
@@ -1665,6 +1668,11 @@ const box=document.createElement('div');box.hidden=true;box.style.cssText='posit
 const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
 const open=()=>{box.hidden=false;box.replaceChildren(el('button','✕ إغلاق',()=>box.hidden=true),el('h2','❓ مش فاهم حاجة؟'),...HELP.map(([n,t,v])=>{const d=el('div','');d.append(el('h3',n),el('p',t));if(v)d.append(el('button','▶️ شوف الفيديو',()=>window.open(v,'_blank','noopener')));return d}))};
 const b=el('button','❓ مش فاهم؟ اعرف المنصة',open);b.id='helpbtn';b.style.width='100%';$('hello').after(b)}
+
+/* تنبيه سؤال جديد */
+{let off,who;const since=Date.now();setInterval(()=>{const uid=me&&!$('app').hidden?me.uid:null;if(uid===who)return;who=uid;off?.();off=null;if(!uid)return;
+ let last=since;off=F.onSnapshot(F.query(F.collection(db,'posts'),F.orderBy('at','desc'),F.limit(1)),s=>{const p=s.docs[0]?.data();if(!p||p.at<=last)return;last=p.at;if(p.uid===uid)return;
+  const t='في حد نشر سؤال، جرب ترد عليه لو عارف 🤔';toast(t);if(window.Notification?.permission==='granted')navigator.serviceWorker?.getRegistration().then(r=>r?.showNotification('دفعتنا',{body:t,icon:'icon-192.png',tag:'newpost'})).catch(()=>{})},()=>{who=null})},3000)}
 </script>
 </body>
 </html>
