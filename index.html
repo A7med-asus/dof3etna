@@ -53,7 +53,7 @@
     </script>
     <script>
       /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-      const BUILD='2026-12-31.10';
+      const BUILD='2026-12-31.11';
       (() => {
         let dismissed = false,
           busy = false;
@@ -6868,22 +6868,32 @@
               a = Math.max(1, +$('sbp1').value || 1),
               b = Math.min(d.numPages, +$('sbp2').value || d.numPages),
               L = [];
-            for (let p = a; p <= b; p++) {
-              const c = await (await d.getPage(p)).getTextContent();
-              let l = '',
-                y = null;
-              for (const it of c.items) {
-                const yy = it.transform[5];
-                if (y !== null && Math.abs(yy - y) > 4) {
-                  L.push(l.trim());
-                  l = '';
-                }
-                l += it.str + ' ';
-                y = yy;
+            // العربي في ملفات PDF بيطلع متقطع، فصفحاته (والصفحات السكان) بتتقري كصورة
+            const end = Math.min(b, a + 9);
+            let worker;
+            for (let p = a; p <= end; p++) {
+              st.textContent = 'بقرأ صفحة ' + p + ' من ' + end + '... استنى شوية';
+              const page = await d.getPage(p),
+                raw = (await page.getTextContent()).items.map((i) => i.str).join(' ');
+              if (raw.trim().length > 40 && !/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF\uE000-\uF8FF]/.test(raw)) {
+                L.push(raw);
+                continue;
               }
-              L.push(l.trim());
+              if (!worker) {
+                await sbLib('ocr');
+                worker = await Tesseract.createWorker('ara+eng');
+              }
+              const vp = page.getViewport({ scale: 2.2 }),
+                cv = document.createElement('canvas');
+              cv.width = vp.width;
+              cv.height = vp.height;
+              await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+              L.push((await worker.recognize(cv)).data.text.replace(/\n(?!\n)/g, ' '));
             }
+            await worker?.terminate();
+            if (end < b) toast('قريت من صفحة ' + a + ' لـ ' + end + '. اكتب رقم الصفحات الباقية وارفع تاني.');
             txt = L.join(' ')
+              .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
               .replace(/\s+/g, ' ')
               .replace(/([.؟?!])\s+/g, '$1\n');
           } else if (f.type.startsWith('image/')) {
