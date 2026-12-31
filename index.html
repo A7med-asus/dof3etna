@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-31.5';
+const BUILD='2026-12-31.8';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -358,6 +358,15 @@ OneSignalDeferred.push(async function(OneSignal){
   serviceWorkerPath:"dof3etna/push/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/dof3etna/push/"},notifyButton:{enable:true}});
 });
 </script>
+<style>
+#sbtn:not([hidden]){display:inline-flex;align-items:center;gap:8px;width:auto;padding:11px 18px 11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,#0f8f6a,#0b5d70);color:#fff;font-weight:700;font-size:.95rem;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+#sbtn svg{width:20px;height:20px;fill:#ffe08a;flex:none}
+#sbtn:active{transform:scale(.96)}
+#sbout h3{margin:14px 0 6px;font-size:1.02rem}
+#sbout li{margin:8px 0;line-height:1.8}
+.sbchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sbchips span{border:1px solid #2bbf8a;border-radius:999px;padding:4px 12px;font-size:.9rem}
+</style>
 </head>
 <body>
 <p id="msg" role="status"></p>
@@ -387,7 +396,7 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="rate" hidden role="dialog" aria-modal="true"><div class="vbox"><div style="font-size:3rem">⭐</div><h2>قيّم المنصة</h2><p>رأيك يفرق معانا! قيّم دفعتنا، ولو فيه أي مشكلة قولنا عليها وهنصلحها فورًا.</p><button id="rgo">قيّم دلوقتي</button><button id="rlater" class="alt">بعدين</button></div></div>
 <div id="cons" hidden role="dialog" aria-modal="true"><div class="vbox"><div style="font-size:3rem">🏆</div><h2>مبروك! إنت من المتصدرين</h2><p>تحب نعرض اسمك لكل الدفعة في قايمة المتصدرين؟</p><button id="cyes">أيوه، اعرض اسمي</button><button id="cno" class="alt">لأ، خليني مجهول</button><button id="clater" class="link">بعدين</button></div></div>
 <div id="app" hidden>
-<div id="scrim"></div><div id="qr" hidden><div class="qrt"><button id="qrx" class="alt" aria-label="إغلاق">✕</button><b id="qrh"></b><button id="qrmode" class="alt" aria-label="تبديل العرض">Aa</button><button id="qrm" class="alt" aria-label="تصغير">−</button><button id="qrp" class="alt" aria-label="تكبير">＋</button></div><div id="qrv"><div id="qrpg"><img id="qri" alt=""><div id="qrtx" hidden></div></div></div><div class="qrb"><button id="qrpv" class="alt">الصفحة اللي قبلها</button><button id="qrnx">الصفحة اللي بعدها</button><button id="qrfin" hidden>أتممت القراءة ✅</button></div><div id="qrs"></div></div><div id="ad" hidden><div class="qrt"><button id="adx" class="alt" aria-label="إغلاق">✕</button><b id="adh"></b><span id="adp"></span></div><div id="adl"></div><div class="qrb"><button id="adfin">أتممت الأذكار ✅</button></div></div><button id="sbtn" aria-label="أدوات المذاكرة">✨ لخّص واسأل</button><div id="sb" hidden><div class="sbw"><div class="sbh"><b>✨ أدوات المذاكرة</b><button id="sbclose" class="alt">✕ إغلاق</button></div><textarea id="sbtext" rows="7" placeholder="الصق الدرس أو الجزء اللي عايزه هنا، أو ارفع ملف PDF / نص / صورة 👇"></textarea><div class="sbrow"><label for="sbfile">📎 ارفع PDF أو صورة أو نص</label><input id="sbfile" type="file" accept=".pdf,.txt,image/*" hidden><input id="sbp1" type="number" min="1" placeholder="من صفحة"><input id="sbp2" type="number" min="1" placeholder="لحد صفحة"></div><small id="sbst"></small><div class="sbrow"><button id="sbsum">📝 لخّص</button><button id="sbq">❓ أسئلة</button><button id="sbsl">🎞️ سلايدات</button></div><div id="sbout"></div></div></div>
+<div id="scrim"></div><div id="qr" hidden><div class="qrt"><button id="qrx" class="alt" aria-label="إغلاق">✕</button><b id="qrh"></b><button id="qrmode" class="alt" aria-label="تبديل العرض">Aa</button><button id="qrm" class="alt" aria-label="تصغير">−</button><button id="qrp" class="alt" aria-label="تكبير">＋</button></div><div id="qrv"><div id="qrpg"><img id="qri" alt=""><div id="qrtx" hidden></div></div></div><div class="qrb"><button id="qrpv" class="alt">الصفحة اللي قبلها</button><button id="qrnx">الصفحة اللي بعدها</button><button id="qrfin" hidden>أتممت القراءة ✅</button></div><div id="qrs"></div></div><div id="ad" hidden><div class="qrt"><button id="adx" class="alt" aria-label="إغلاق">✕</button><b id="adh"></b><span id="adp"></span></div><div id="adl"></div><div class="qrb"><button id="adfin">أتممت الأذكار ✅</button></div></div><button id="sbtn" aria-label="أدوات المذاكرة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>لخّص واسأل</span></button><div id="sb" hidden><div class="sbw"><div class="sbh"><b>✨ أدوات المذاكرة</b><button id="sbclose" class="alt">✕ إغلاق</button></div><textarea id="sbtext" rows="7" placeholder="الصق الدرس أو الجزء اللي عايزه هنا، أو ارفع ملف PDF / نص / صورة 👇"></textarea><div class="sbrow"><label for="sbfile">📎 ارفع PDF أو صورة أو نص</label><input id="sbfile" type="file" accept=".pdf,.txt,image/*" hidden><input id="sbp1" type="number" min="1" placeholder="من صفحة"><input id="sbp2" type="number" min="1" placeholder="لحد صفحة"></div><small id="sbst"></small><div class="sbrow"><button id="sbsum">📝 لخّص</button><button id="sbq">❓ أسئلة</button><button id="sbsl">🎞️ سلايدات</button></div><div id="sbout"></div></div></div>
 <nav><div class="navhead" id="navhead"><img id="npic" alt=""><div><b id="nname"></b><small id="nyear"></small></div></div></nav>
 <main>
  <section id="home"><h2 id="hello"></h2><div class="panel" id="cuhomep"><b>📚 لمّ المتراكم</b><p id="cuhomet"></p><button id="cuhomeb" data-go="catchup">ادخل لمّ المتراكم</button></div><div class="panel" id="adkhomep" hidden><b>🤲 أذكارك</b><div id="adkhome"></div></div><div class="stats"><div class="stat"><b id="pts">0</b>نقطة</div><div class="stat"><b id="rank">-</b>ترتيبك</div><div class="stat"><b id="level">1</b>مستواك</div></div><div class="goal"><progress id="bar" max="100" value="0"></progress><div id="mine"></div></div><div class="card"><b id="streak"></b><progress id="goalbar" max="120" value="0"></progress><div id="goaltxt"></div></div><div class="card" id="exam"></div><div class="card" id="first"></div><div class="panel" id="hometoday"><b>النهارده</b><div id="hometasks"></div><div id="homeplan"></div><div id="homehabits"></div>
@@ -630,6 +639,13 @@ tabs.splice(1,0,['tasks','<rect x="4" y="3" width="16" height="18" rx="2"/><path
 {const L=['top','me','rules'];for(let i=tabs.length-1;i>=0;i--)if(tabs[i][0]==='chat')tabs.splice(i,1);tabs.sort((a,b)=>L.indexOf(a[0])-L.indexOf(b[0]))}
 const open=id=>{tabs.forEach(([t])=>$(t).hidden=t!==id);if(id==='study')try{updateFocusStats()}catch{};document.querySelectorAll('[data-r]').forEach(e=>{if(RULES[e.dataset.r]!=null)e.textContent=+RULES[e.dataset.r].toFixed(2)});document.querySelectorAll('nav button').forEach(b=>b.className=b.value===id?'on':'');document.querySelector('nav').classList.remove('show');$('scrim').classList.remove('show');scrollTo(0,0);if(id==='ask')startPosts();if(id==='chat')startMsgs();if(id==='top'||id==='home')loadBoard();if(id==='admin')loadAdminUsers()};
 tabs.forEach(([id,icon,label],i)=>{const b=el('button');b.style.setProperty('--i',i);b.value=id;b.innerHTML='<svg viewBox="0 0 24 24">'+icon+'</svg>';b.append(label);b.onclick=()=>open(id);document.querySelector('nav').append(b)});document.querySelector('nav button[value=deen]').hidden=true;
+/* دمج الصفحات المتشابهة */
+{const nb=id=>document.querySelector('nav button[value='+id+']');
+ for(const [name,group] of [['خطتي',[['plan','جدولي'],['tasks','مهامي'],['catchup','المتراكم']]],['الدفعة',[['ask','اسأل'],['group','مجتمعك']]]]){
+  const g=group.filter(([id])=>nb(id));if(g.length<2)continue;
+  g.forEach(([id],i)=>{if(i)nb(id).hidden=true;const bar=el('div','','ttools');g.forEach(([to,t])=>{const b=el('button',t,to===id?'':'alt');b.onclick=()=>open(to);bar.append(b)});$(id).prepend(bar)});
+  nb(g[0][0]).lastChild.textContent=name}
+ if(nb('rules')){nb('rules').hidden=true;const b=el('button','📜 قواعد المسابقة','alt');b.onclick=()=>open('rules');$('top').append(b)}}
 
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
 const watch=(q,f)=>stops.push(F.onSnapshot(q,f,fail));
@@ -1052,18 +1068,31 @@ function parse(txt){
  S.forEach((o,i)=>{let sc=0,c=0;o.w.forEach(w=>{const f=F[nm(w)];if(f){sc+=f;c++}});o.sc=c?sc/Math.pow(c,.7):0;if(/هو |هي |تعريف|يسمى|تسمى|يعرف|عبارة عن|أهم|اهم|يعني| is | means /.test(o.s))o.sc*=1.3;if(i<3)o.sc*=1.15;o.i=i});
  const kw=Object.entries(F).filter(([n])=>n.length>3).sort((a,b)=>b[1]-a[1]).map(([n])=>first[n]);
  return {S,heads,F,kw}}
+const sim=(a,b)=>{const x=new Set(a.w.map(nm)),y=new Set(b.w.map(nm));let c=0;x.forEach(w=>{if(y.has(w))c++});return c/Math.min(x.size,y.size||1)};
+const DEF=/^(.{3,45}?)\s+(هو|هي|هما|هم|تعتبر|يعتبر|يسمى|تسمى|يعني|عبارة عن|is|are|means)\s+(.{12,})$/i;
 function showSum(P){
- const k=Math.min(8,Math.max(3,Math.round(P.S.length/6))),top=[...P.S].sort((a,b)=>b.sc-a.sc).slice(0,k).sort((a,b)=>a.i-b.i),ul=document.createElement('ul');
- top.forEach(o=>ul.append(el('li',o.s)));const c=el('div','','card');c.append(el('b','📝 الملخص'),ul,el('b','🔑 أهم المصطلحات'),el('div',P.kw.slice(0,10).join(' • ')));$o.replaceChildren(c)}
-function mkQ(P,n=8){
- const pick=[...P.S].filter(o=>o.w.length>=6).sort((a,b)=>b.sc-a.sc).slice(0,n*2),Q=[],pool=P.kw.slice(0,60);
+ const k=Math.min(16,Math.max(5,Math.ceil(P.S.length*.3))),top=[];
+ for(const o of [...P.S].sort((a,b)=>b.sc-a.sc)){if(top.length>=k)break;if(!top.some(t=>sim(t,o)>.7))top.push(o)}
+ top.sort((a,b)=>a.i-b.i);
+ const c=el('div','','card'),text=[],add=(title,items)=>{if(!items.length)return;const ul=document.createElement('ul');items.forEach(t=>ul.append(el('li',t)));c.append(el('h3',title),ul);text.push(title,...items.map(t=>'• '+t),'')};
+ const defs=P.S.filter(o=>DEF.test(o.s)).slice(0,6),sec=new Map();
+ add('📖 تعريفات مهمة',defs.map(o=>o.s));
+ top.filter(o=>!defs.includes(o)).forEach(o=>{const h=o.h||'أهم النقاط';if(!sec.has(h))sec.set(h,[]);sec.get(h).push(o.s)});
+ sec.forEach((v,h)=>add('📝 '+h,v));
+ const chips=el('div','','sbchips');P.kw.slice(0,12).forEach(w=>chips.append(el('span',w)));
+ const cp=el('button','📋 انسخ الملخص','alt');cp.onclick=()=>navigator.clipboard.writeText(text.join('\n')).then(()=>toast('اتنسخ'),()=>toast('ما قدرتش أنسخ'));
+ c.append(el('h3','🔑 مصطلحات'),chips,cp);$o.replaceChildren(c)}
+function mkQ(P,n=12){
+ const pick=[...P.S].filter(o=>o.w.length>=6).sort((a,b)=>b.sc-a.sc),Q=[],pool=P.kw.slice(0,60);
  for(const o of pick){
   if(Q.length>=n)break;
-  const m=o.s.match(/^(.{3,45}?)\s+(هو|هي|هما|هم|تعتبر|يعتبر|يسمى|تسمى|عبارة عن)\s+(.{12,})$/);
-  if(m&&Q.length%3===0){Q.push({q:'إيه معنى «'+m[1].replace(/[.،:]+$/,'')+'»؟',a:o.s,type:'open'});continue}
-  const cand=o.w.filter(w=>{const x=nm(w);return x.length>3&&!SW.has(x)&&P.F[x]&&!/\d/.test(x)}).sort((a,b)=>P.F[nm(b)]-P.F[nm(a)]||b.length-a.length),ans=cand[0];
+  const m=o.s.match(DEF),type=Q.length%3;
+  if(m&&type===0){Q.push({q:'عرّف: '+m[1].replace(/[.،:]+$/,''),a:o.s,type:'open'});continue}
+  const ans=o.w.filter(w=>{const x=nm(w);return x.length>3&&!SW.has(x)&&P.F[x]&&!/\d/.test(x)}).sort((a,b)=>P.F[nm(b)]-P.F[nm(a)]||b.length-a.length)[0];
   if(!ans)continue;
-  const pre=ans.startsWith('ال'),ds=shuf(pool.filter(w=>nm(w)!==nm(ans)&&w.startsWith('ال')===pre&&Math.abs(w.length-ans.length)<=4)).slice(0,3),q=o.s.replace(ans,'_____');
+  const pre=ans.startsWith('ال'),ds=shuf(pool.filter(w=>nm(w)!==nm(ans)&&!o.s.includes(w)&&w.startsWith('ال')===pre&&Math.abs(w.length-ans.length)<=4)).slice(0,3);
+  if(type===2&&ds.length){const f=Math.random()<.5;Q.push({q:'صح ولا غلط؟ '+(f?o.s.replace(ans,ds[0]):o.s),a:f?'غلط':'صح',o:['صح','غلط'],type:'mcq'});continue}
+  const q='أكمل: '+o.s.replace(ans,'_____');
   Q.push(ds.length<3?{q,a:ans,type:'open'}:{q,a:ans,o:shuf([ans,...ds]),type:'mcq'})}
  return Q}
 function showQ(Q){
