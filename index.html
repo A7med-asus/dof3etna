@@ -23,7 +23,7 @@
 </script>
 <script>
 /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-const BUILD='2026-12-30.3';
+const BUILD='2026-12-31.1';
 (()=>{let dismissed=false,busy=false;
  async function apply(){if(busy)return;busy=true;const b=document.querySelector('#upd button');if(b)b.textContent='⏳ بيتحدّث...';
   try{await fetch(location.pathname,{cache:'reload'})}catch{}
@@ -1684,7 +1684,14 @@ const save=()=>{if(ok)F.setDoc(privDoc('adapt'),D).catch(()=>toast('ما قدر�
 async function open(){if(owner!==me.uid){ok=false;try{const r=await F.getDoc(privDoc('adapt'));D={lessons:[],s:{},log:{},...(r.data()||{})};ok=true;owner=me.uid}catch{return toast('ما قدرتش أحمّل المذاكرة الذكية، جرّب تاني')}}home()}
 const lessons=()=>[L11,...D.lessons];
 const stats=l=>{const m={};l.qs.forEach((q,i)=>{const x=m[q.t]||=[0,0,0];const s=D.s[l.id+'_'+i];x[0]++;if(s){x[1]++;x[2]+=Math.min(s.b,4)/4}});return m};
-function home(){show(h('h2','🧠 المذاكرة الذكية'),...lessons().map(l=>{const d=h('div');const v=Object.values(stats(l)).reduce((a,x)=>a+x[2],0);d.append(h('h3',l.subject+' · '+l.name),h('p','الإتقان: '+Math.round(v/l.qs.length*100)+'%'),h('button','ذاكر دلوقتي',()=>start(l)),h('button',!D.wk?.[l.id]||Date.now()-D.wk[l.id]>=6048e5?'🔁 المراجعة الأسبوعية (مستحقة)':'🔁 المراجعة الأسبوعية',()=>start(l,true)),h('button','📊 تقريري',()=>report(l)));return d}),h('button','➕ أضف درس بالذكاء الاصطناعي',add))}
+function home(){const mast=l=>Math.round(Object.values(stats(l)).reduce((a,x)=>a+x[2],0)/l.qs.length*100),all=lessons(),seen=l=>l.qs.some((q,i)=>D.s[l.id+'_'+i]);
+ const weak=all.filter(seen).sort((a,b)=>mast(a)-mast(b))[0]||all[0];
+ const btn=(t,f,main)=>{const b=h('button',t,f);b.style.cssText='width:100%;margin:5px 0'+(main?'':';background:transparent;border:1px solid #2bbf8a;color:#fff');return b};
+ const card=(...x)=>{const d=h('div');d.style.cssText='border:1px solid #1f4a44;border-radius:18px;padding:14px;margin:12px 0;background:#0d2128';d.append(...x);return d};
+ show(h('h2','🧠 المذاكرة الذكية'),h('p','حل أسئلة، والمنصة تعرف مستواك وترجعلك اللي محتاج تراجعه.'),
+  card(h('b',seen(weak)?'راجع أضعف درس عندك':'ابدأ من هنا'),h('p',weak.subject+' · '+weak.name),btn('▶ ابدأ (10 أسئلة بالكتير)',()=>start(weak),true)),
+  h('h3','دروسك'),...all.map(l=>card(h('b',l.subject+' · '+l.name),h('p',l.qs.length+' سؤال · مستواك '+mast(l)+'%'),btn('حل أسئلة',()=>start(l),true),btn('مراجعة الأسبوع',()=>start(l,true)),btn('مستواي بالتفصيل',()=>report(l)))),
+  btn('🤝 دروس دفعتك والتحدي',shared),...(me.uid==='EMWEoHxsdZSGKaftBj9WFptieB23'?[btn('➕ إضافة درس (للأدمن)',add)]:[]))}
 const topicKey=(l,t)=>l.id+'|'+t,level=(l,t)=>D.lv?.[topicKey(l,t)]?.l||1;
 function start(l,weekly){const now=Date.now(),all=l.qs.map((q,i)=>({q,id:l.id+'_'+i}));let list;
  if(weekly){list=all.filter(x=>D.s[x.id]).sort((a,b)=>D.s[a.id].b-D.s[b.id].b||D.s[b.id].w-D.s[a.id].w).slice(0,20);if(list.length){(D.wk||={})[l.id]=now;save()}}
@@ -1706,10 +1713,28 @@ function add(){const ta=h('textarea');ta.rows=8;ta.style.width='100%';
  show(h('h3','أضف درس'),h('p','١. انسخ الطلب. ٢. افتح أي مساعد ذكاء اصطناعي وارفع ملف الدرس (PDF أو صور) والصق الطلب. ٣. الصق رده هنا وراجع الأسئلة لأنه ممكن يغلط.'),
  h('button','📋 انسخ الطلب',()=>navigator.clipboard.writeText(PROMPT).then(()=>toast('اتنسخ'),()=>ta.value=PROMPT)),ta,h('button','حفظ الدرس',()=>{try{const j=JSON.parse(ta.value.slice(ta.value.indexOf('{'),ta.value.lastIndexOf('}')+1));
   const qs=j.qs.filter(q=>q.t&&q.q&&(q.o?Array.isArray(q.o)&&q.o[q.a]!=null:q.a!=null&&q.a!==''));if(!qs.length)throw 0;D.lessons.push({id:'u'+Date.now(),subject:String(j.subject||''),name:String(j.name||'درس'),qs});save();home()}catch{toast('الرد مش بالشكل المطلوب')}}),h('button','رجوع',home))}
-const b=h('button','🧠 المذاكرة الذكية',open);b.id='adaptbtn';b.style.width='100%';$('app').prepend(b)}
+/* دروس الدفعة والتحدي */
+const good=q=>q&&q.t&&q.q&&(q.o?Array.isArray(q.o)&&q.o[q.a]!=null:q.a!=null);
+async function myClass(){const u=(await F.getDoc(F.doc(db,'users',me.uid))).data()||{};return{cls:u.stage+'|'+u.year,name:String(u.name||'طالب').slice(0,80)}}
+async function shared(){try{const c=await myClass(),r=await F.getDocs(F.query(F.collection(db,'shared'),F.where('cls','==',c.cls)));
+ const rows=r.docs.map(d=>({sid:d.id,...d.data()})).sort((a,b)=>b.at-a.at).map(x=>{const l={id:'s'+x.sid,subject:x.subject,name:x.name,qs:(x.qs||[]).filter(good)},d=h('div');
+  d.append(h('h3',x.subject+' · '+x.name),h('p','أضافه: '+x.by),h('button','ذاكره',()=>{if(!D.lessons.some(y=>y.id===l.id)){D.lessons.push(l);save()}start(l)}),h('button','🏆 التحدي',()=>challenge(x.sid,l,c)));
+  if(x.uid===me.uid)d.append(h('button','🗑️ امسحه',async()=>{await F.deleteDoc(F.doc(db,'shared',x.sid));shared()}));return d});
+ show(h('h2','🤝 دروس دفعتك'),...(rows.length?rows:[h('p','لسه مفيش دروس. ابدأ إنت!')]),h('h3','انشر من دروسك'),
+  ...[L11,...D.lessons.filter(l=>l.id[0]!=='s')].map(l=>h('button','⬆️ '+l.name,async()=>{try{await F.addDoc(F.collection(db,'shared'),{cls:c.cls,uid:me.uid,by:c.name,subject:l.subject.slice(0,40),name:l.name.slice(0,80),qs:l.qs.slice(0,60),at:Date.now()});toast('اتنشر لدفعتك');shared()}catch{toast('ما قدرتش أنشره')}})),h('button','رجوع',home))}catch{toast('ما قدرتش أفتح دروس الدفعة')}}
+async function challenge(sid,l,c){try{const col=F.collection(db,'shared',sid,'scores'),rows=(await F.getDocs(col)).docs.map(d=>({id:d.id,...d.data()})),qs=l.qs.filter(q=>q.o).slice(0,10);
+ const board=()=>[h('h3','🏆 الترتيب'),...rows.sort((a,b)=>b.score-a.score).map((x,i)=>h('p',(i+1)+'. '+x.name+' — '+x.score+'/'+x.total)),h('button','رجوع',shared)];
+ if(!qs.length||rows.some(x=>x.id===me.uid))return show(...board());
+ let score=0;const run=n=>{if(n>=qs.length){const row={name:c.name,score,total:qs.length};F.setDoc(F.doc(db,'shared',sid,'scores',me.uid),row).then(()=>{rows.push({id:me.uid,...row});show(...board())},()=>toast('ما قدرتش أسجل نتيجتك'));return}
+  const q=qs[n];show(h('p',(n+1)+' / '+qs.length),h('h3',q.q),...q.o.map((t,i)=>h('button',t,()=>{if(i===q.a)score++;run(n+1)})))};
+ show(h('h3','تحدي من '+qs.length+' أسئلة، ليك محاولة واحدة.'),h('button','ابدأ',()=>run(0)),h('button','رجوع',shared))}catch{toast('ما قدرتش أفتح التحدي')}}
+const b=h('button','🧠 المذاكرة الذكية',open);b.id='adaptbtn';b.style.width='100%';$('app').prepend(b);
+const go=async f=>{document.querySelector('nav').classList.remove('show');$('scrim').classList.remove('show');await open();if(owner===me.uid&&f)f()};
+document.querySelector('nav').append(h('button','🧠 المذاكرة الذكية',()=>go()),h('button','🤝 دروس الدفعة والتحدي',()=>go(shared)))}
 
 /* شرح المنصة: حط لينك اليوتيوب في آخر خانة */
 {const HELP=[
+['🤝 دروس الدفعة والتحدي','من المذاكرة الذكية افتح دروس الدفعة. انشر درسك أو ذاكر دروس صحابك، وادخل التحدي وشوف ترتيبك. ليك محاولة واحدة.',''],
 ['🧠 المذاكرة الذكية','دوس ذاكر دلوقتي وجاوب. اللي تغلط فيه هيرجعلك قريب، ومستواك بيتحدد لوحده. ومن تقريري هتعرف إنت ضعيف في إيه.',''],
 ['📅 الجدول','ضيف المادة أو المهمة في اليوم اللي إنت عايزه، ولما تخلصها علّم عليها.',''],
 ['⏱️ المؤقت','اختار المدة ودوس ابدأ، وسيب الموبايل وركز لحد ما الوقت يخلص.',''],
@@ -1719,10 +1744,9 @@ const b=h('button','🧠 المذاكرة الذكية',open);b.id='adaptbtn';b.
 ['🔔 الإشعارات','دوس على الجرس الأحمر تحت، واختار Subscribe وبعدين سماح.','']];
 const box=document.createElement('div');box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#07161c;color:#fff;padding:16px 16px 90px';document.body.append(box);
 const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e};
-const stop=()=>window.speechSynthesis?.cancel();
-const say2=t=>{if(!window.speechSynthesis)return toast('جهازك مش بيدعم الصوت');stop();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u)};
-const open=()=>{box.hidden=false;box.replaceChildren(el('button','✕ إغلاق',()=>{stop();box.hidden=true}),el('h2','❓ مش فاهم حاجة؟'),...HELP.map(([n,t,v])=>{const d=el('div','');d.append(el('h3',n),el('p',t),el('button','🔊 اسمع',()=>say2(t)));if(v)d.append(el('button','▶️ شوف الفيديو',()=>window.open(v,'_blank','noopener')));return d}))};
-const b=el('button','❓ مش فاهم؟ اعرف المنصة',open);b.id='helpbtn';b.style.width='100%';$('app').prepend(b)}
+const open=()=>{box.hidden=false;box.replaceChildren(el('button','✕ إغلاق',()=>box.hidden=true),el('h2','❓ مش فاهم حاجة؟'),...HELP.map(([n,t,v])=>{const d=el('div','');d.append(el('h3',n),el('p',t));if(v)d.append(el('button','▶️ شوف الفيديو',()=>window.open(v,'_blank','noopener')));return d}))};
+const b=el('button','❓ مش فاهم؟ اعرف المنصة',open);b.id='helpbtn';b.style.width='100%';$('app').prepend(b);
+document.querySelector('nav').append(el('button','❓ شرح المنصة',()=>{document.querySelector('nav').classList.remove('show');$('scrim').classList.remove('show');open()}))}
 </script>
 </body>
 </html>
