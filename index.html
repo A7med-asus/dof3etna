@@ -53,7 +53,7 @@
     </script>
     <script>
       /* تحديث تلقائي: لو نزلت نسخة جديدة، المستخدم (على الموقع أو التطبيق المنزّل) بتظهرله رسالة "اضغط للتحديث" */
-      const BUILD='2026-12-31.11';
+      const BUILD='2026-12-31.12';
       (() => {
         let dismissed = false,
           busy = false;
@@ -2988,7 +2988,50 @@
         display: none !important;
       }
     </style>
-  </head>
+  <style id="ds">
+/* ===== نظام تصميم دفعتنا ===== */
+:root{--bg:#0b1411;--card:#121e1a;--ink:#eef6f2;--mute:#9db3a9;--line:#22352e;--g:#2fc48d;--gd:#157a57;--r:14px;--sp:12px}
+:root.light{--bg:#f5f8f6;--card:#fff;--ink:#10231b;--mute:#52675e;--line:#dbe7e1;--g:#0d7f59;--gd:#0a6346}
+body{background:var(--bg)!important;font-family:Alexandria,system-ui,sans-serif;line-height:1.7}
+#bgc{display:none!important}
+header{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important}
+#logo{text-shadow:none!important;filter:none!important;animation:none!important}
+.card,.panel,.stat{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:none!important;backdrop-filter:none!important}
+.card:empty,.goal:empty{display:none}
+h2{font-size:1.35rem;font-weight:800;line-height:1.5}
+h3,.panel>b{font-size:1.02rem;font-weight:600}
+button{border-radius:12px!important;box-shadow:none!important;min-height:44px;font-weight:600;transition:transform .12s,filter .15s,border-color .15s}
+button:where(:not(.alt):not(header button):not(nav button)),.tiles button:first-child,nav button.on{background:var(--gd)!important;color:#fff!important}
+header button{background:transparent!important}
+button:not(:disabled):active{transform:scale(.97)}
+button:disabled{opacity:.5}
+@media (hover:hover){button:not(:disabled):hover{filter:brightness(1.08)}}
+:focus-visible{outline:3px solid var(--g)!important;outline-offset:2px}
+input,select,textarea{border-radius:12px!important;min-height:46px;font-size:16px}
+progress{-webkit-appearance:none;appearance:none;width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--g);border-radius:99px}
+progress::-moz-progress-bar{background:var(--g)}
+.stats{gap:8px}.stat b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+#sbtn:not([hidden]){background:var(--gd)!important;border-radius:99px!important;box-shadow:0 6px 16px #0005!important}
+main{max-width:760px;margin-inline:auto}
+#home:not([hidden]){display:flex;flex-direction:column;gap:var(--sp);padding-bottom:84px}
+#home>*{margin:0!important}
+#hello{order:-5}#home>.tiles{order:-4}#hometoday{order:-3}#cuhomep{order:-2}#helpbtn{order:9}
+#helpbtn{background:transparent!important;border:1px solid var(--line);color:var(--mute)}
+.tiles{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.tiles button{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important;text-align:start;padding:14px!important;min-height:108px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.tiles button::before{content:"";width:26px;height:26px;margin-bottom:auto;background:var(--g);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.tiles button:first-child{grid-column:1/-1;background:var(--gd)!important;border-color:var(--gd)!important;color:#fff!important}
+.tiles button:first-child::before{background:#fff}
+.tiles small{color:var(--mute);font-weight:400}.tiles button:first-child small{color:#e2f5ec}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tiles button[data-go="study"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2713%27%20r%3D%278%27/%3E%3Cpath%20d%3D%27M12%209v4l3%202M9%202h6%27/%3E%3C/svg%3E")}
+.tiles button[data-go="tasks"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%206h11M9%2012h11M9%2018h11M4%206l1%201%202-2M4%2012l1%201%202-2M4%2018l1%201%202-2%27/%3E%3C/svg%3E")}
+.tiles button[data-go="top"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%204h10v5a5%205%200%200%201-10%200zM7%206H4v1a3%203%200%200%200%203%203M17%206h3v1a3%203%200%200%201-3%203M12%2014v4M8%2020h8%27/%3E%3C/svg%3E")}
+</style>
+</head>
   <body>
     <p id="msg" role="status"></p>
     <header
